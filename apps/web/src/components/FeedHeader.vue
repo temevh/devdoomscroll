@@ -10,7 +10,7 @@ defineProps<{
   <header>
     <div class="flex items-center gap-2.5 border-b border-line pt-6 pb-5">
       <span class="size-3.5 rounded-[3px] bg-accent" aria-hidden="true" />
-      <span class="text-[22px] leading-none font-bold tracking-tight">tagfeed</span>
+      <span class="text-[22px] leading-none font-bold tracking-tight">DevDoomScroll</span>
     </div>
 
     <div class="mt-8 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
