@@ -4,14 +4,15 @@ import FeedHeader from './components/FeedHeader.vue'
 import TagsBar from './components/TagsBar.vue'
 import SourcesBar from './components/SourcesBar.vue'
 import PostGrid from './components/post/PostGrid.vue'
-import { api, type Post, type Source } from './api/index.ts'
+import FeedFooter from './components/FeedFooter.vue'
+import { api, type Source } from './api/index.ts'
 import { useFollowedTags } from './composables/useFollowedTags.ts'
+import { usePosts } from './composables/usePosts.ts'
 import { useSelectedSources } from './composables/useSelectedSources.ts'
 
 const tags = ref<string[]>([])
 const sources = ref<Source[]>([])
-const posts = ref<Post[]>([])
-const nextCursor = ref<string | null>(null)
+const { posts, hasMore, loading, loadingMore, error, reload, loadMore, retry } = usePosts()
 const { followed, saved, hasChanges: tagChanges, save: saveTags } = useFollowedTags()
 const {
   selected: selectedSources,
@@ -34,28 +35,6 @@ function follow(tag: string) {
   if (!followed.value.includes(name)) followed.value = [...followed.value, name]
 }
 
-let controller: AbortController | null = null
-
-async function loadPosts() {
-  controller?.abort()
-  controller = new AbortController()
-  const { signal } = controller
-  try {
-    const page = await api.posts.list(
-      {
-        tags: saved.value.length ? saved.value : undefined,
-        sources: savedSources.value.length ? savedSources.value : undefined,
-      },
-      { signal },
-    )
-    posts.value = page.items
-    nextCursor.value = page.nextCursor
-  } catch (err) {
-    if (signal.aborted) return
-    console.error('Failed to load posts', err)
-  }
-}
-
 onMounted(async () => {
   try {
     tags.value = await api.tags.list()
@@ -72,7 +51,16 @@ onMounted(async () => {
   }
 })
 
-watch([saved, savedSources], loadPosts, { immediate: true })
+// New saved filters start the feed over from the first page.
+watch(
+  [saved, savedSources],
+  () =>
+    reload({
+      tags: saved.value.length ? saved.value : undefined,
+      sources: savedSources.value.length ? savedSources.value : undefined,
+    }),
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -86,5 +74,13 @@ watch([saved, savedSources], loadPosts, { immediate: true })
       @clear="selectedSources = []"
     />
     <PostGrid :posts="posts" :followed="followed" @follow="follow" />
+    <FeedFooter
+      :has-more="hasMore"
+      :loading="loading || loadingMore"
+      :error="error !== null"
+      :has-posts="posts.length > 0"
+      @load-more="loadMore"
+      @retry="retry"
+    />
   </div>
 </template>

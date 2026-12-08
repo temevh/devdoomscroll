@@ -12,7 +12,7 @@ defineEmits<{ follow: [tag: string] }>()
 
 <template>
   <section
-    class="mt-10 grid grid-flow-dense grid-cols-1 gap-4 pb-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    class="mt-10 grid grid-flow-dense grid-cols-1 gap-4 pb-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     aria-label="Posts"
   >
     <PostCard
