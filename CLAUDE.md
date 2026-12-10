@@ -43,7 +43,7 @@ Supabase: `npx supabase ...` from the root (`supabase/config.toml`, project_id `
 - scraper: `DATABASE_URL` (required, a `postgresql://` URL; Supabase "Session pooler"), `TICK_SECONDS` (default 60), `LOG_LEVEL`, `GITHUB_TOKEN` (optional; raises GitHub's search limit from 10 to 30 requests a minute)
 - server: `DATABASE_URL` (required), `PORT` (default 8080)
 - `npm run dev` (`scripts/dev.mjs`, no dependencies): connects to the `DATABASE_URL` in `apps/server/.env` and prints the host and post count (never credentials), then runs the API with `PORT=$API_PORT` (default 8081, because 8080 is often taken by other software) and Vite with `API_PROXY_TARGET` pointing at it, which `apps/web/vite.config.ts` reads for its `/api` proxy (default `http://localhost:8080`, so `npm run web:dev` alone is unchanged). It runs `node` directly rather than through npm, and kills the whole process tree on exit. If the API crashes under `node --watch` it stays up waiting for a file change (the usual watch behaviour), so the launcher keeps running.
-- web: `VITE_API_BASE_URL` (default `/api`). In dev Vite proxies `/api` to `:8080`; in prod `apps/web/vercel.json` rewrites `/api/*` to the Render server.
+- web: `VITE_API_BASE_URL` (default `/api`), `API_PROXY_TARGET` (dev proxy only; set in `apps/web/.env` or the terminal, the terminal wins). In dev Vite proxies `/api` to `:8080` unless `API_PROXY_TARGET` says otherwise; in prod `apps/web/vercel.json` rewrites `/api/*` to the Render server.
 
 ## Architecture
 
