@@ -5,7 +5,7 @@ import pg from "pg";
 import { type Database } from "./types.ts";
 
 const server = fastify();
-const port = Number(process.env.PORT ?? 8080);
+const port = Number(process.env.PORT ?? 8081);
 fastify({ logger: true });
 
 const env = z
@@ -169,6 +169,10 @@ server.get("/sources", async () => {
     .where("enabled", "=", true)
     .orderBy("name")
     .execute();
+});
+
+server.get("/health", function (request, reply) {
+  reply.send({ Status: "OK" });
 });
 
 server.listen({ port, host: "0.0.0.0" }, (err) => {
