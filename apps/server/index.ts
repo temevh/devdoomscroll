@@ -5,7 +5,7 @@ import pg from "pg";
 import { type Database } from "./types.ts";
 
 const server = fastify();
-const port = Number(process.env.PORT ?? 8081);
+const port = Number(process.env.PORT ?? 8080);
 fastify({ logger: true });
 
 const env = z
