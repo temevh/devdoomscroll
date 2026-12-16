@@ -1,9 +1,9 @@
 import fastify, { type FastifyReply, LogController } from "fastify";
 import { Kysely, PostgresDialect, sql } from "kysely";
-import { z } from "zod";
+import { uuid, z } from "zod";
 import pg from "pg";
 import { type Database } from "./types.ts";
-import logRequest from "./logger.ts";
+import { logRequest, logResponse } from "./logger.ts";
 
 const server = fastify();
 const port = Number(process.env.PORT ?? 8080);
@@ -156,7 +156,9 @@ server.get("/tags", async () => {
   return rows.map((r) => r.name);
 });
 
-server.get("/sources", async () => {
+server.get("/sources", async (request, reply) => {
+  const tid = crypto.randomUUID();
+  logRequest("/sources", request.ip, tid);
   return db
     .selectFrom("sources")
     .select(["id", "name"])
@@ -166,7 +168,9 @@ server.get("/sources", async () => {
 });
 
 server.get("/health", function (request, reply) {
-  logRequest("/health", request.ip);
+  const tid = crypto.randomUUID();
+  logRequest("/health", request.ip, tid);
+  logResponse("/health", reply, tid);
   reply.send({ Status: "OK" });
 });
 
