@@ -172,6 +172,7 @@ server.get("/sources", async () => {
 });
 
 server.get("/health", function (request, reply) {
+  request.log.info("/health; " + request.ip + new Date().toISOString);
   reply.send({ Status: "OK" });
 });
 
