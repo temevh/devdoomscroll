@@ -1,12 +1,12 @@
-import fastify, { type FastifyReply } from "fastify";
+import fastify, { type FastifyReply, LogController } from "fastify";
 import { Kysely, PostgresDialect, sql } from "kysely";
 import { z } from "zod";
 import pg from "pg";
 import { type Database } from "./types.ts";
+import logRequest from "./logger.ts";
 
 const server = fastify();
 const port = Number(process.env.PORT ?? 8080);
-fastify({ logger: true });
 
 const env = z
   .object({
@@ -29,11 +29,6 @@ const createDb = (connectionString: string): Db =>
 
 const db = createDb(env.DATABASE_URL);
 
-server.get("/ping", async () => {
-  return "pong\n";
-});
-
-// "a, b,,c" -> ["a", "b", "c"]; absent -> []
 const commaList = z
   .string()
   .optional()
@@ -51,7 +46,6 @@ const listPostsQuery = z.object({
   cursor: z.string().optional(),
 });
 
-// Cursor = base64url("<published_at ISO>|<post id>"), keyset on (published_at, id) desc.
 const encodeCursor = (publishedAt: Date, id: string) =>
   Buffer.from(`${publishedAt.toISOString()}|${id}`).toString("base64url");
 
@@ -172,11 +166,11 @@ server.get("/sources", async () => {
 });
 
 server.get("/health", function (request, reply) {
-  request.log.info("/health; " + request.ip + new Date().toISOString);
+  logRequest("/health", request.ip);
   reply.send({ Status: "OK" });
 });
 
-server.listen({ port, host: "0.0.0.0" }, (err) => {
+server.listen({ port }, (err) => {
   if (err) {
     console.error(err);
     process.exit(1);
