@@ -158,7 +158,6 @@ server.get("/tags", async () => {
 
 server.get("/sources", async (request, reply) => {
   const tid = crypto.randomUUID();
-  logRequest("/sources", request.ip, tid);
   return db
     .selectFrom("sources")
     .select(["id", "name"])
@@ -169,8 +168,9 @@ server.get("/sources", async (request, reply) => {
 
 server.get("/health", function (request, reply) {
   const tid = crypto.randomUUID();
-  logRequest("/health", request.ip, tid);
-  logResponse("/health", reply, tid);
+  const time = new Date().toISOString();
+  logRequest("/health", request.ip, tid, time);
+  logResponse("/health", reply, tid, time);
   reply.send({ Status: "OK" });
 });
 
